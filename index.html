@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#171a18" />
+    <meta
+      name="description"
+      content="HK CineColor 香港音樂影像色彩檔案。翻閱精選 MV 影格、收藏 HEX 色票，或從自己的照片提取色彩。"
+    />
+    <title>HK CineColor — 香港音樂影像色彩檔案</title>
+    <link rel="icon" href="mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="mast">
+      <a class="brand" href="#home"
+        >HK CineColor<span aria-hidden="true">.</span></a
+      >
+      <span class="brand-caption">香港音樂影像色彩檔案</span>
+      <nav aria-label="主選單">
+        <a href="#archive">作品</a><a href="#lab">取色室</a
+        ><a href="#method">方法</a>
+      </nav>
+      <button id="reset-theme" disabled title="還原黑白介面">
+        <i></i> 黑白
+      </button>
+    </header>
+    <main id="home">
+      <section class="hero" aria-label="影格放映">
+        <div class="screening-info">
+          <p class="eyeline">精選放映 <span lang="en">/ On screen</span></p>
+          <h1 id="screen-title"></h1>
+          <p id="screen-subtitle" lang="en"></p>
+          <p id="hero-artist"></p>
+          <a id="open-work" href="#archive" class="work-link">看完整作品</a>
+          <div class="transport">
+            <span id="slide-num"></span
+            ><button id="prev" aria-label="上一幕">←</button
+            ><button id="play" aria-label="暫停自動放映">Ⅱ</button
+            ><button id="next" aria-label="下一幕">→</button>
+          </div>
+        </div>
+        <figure id="projector" class="projector">
+          <div id="stage"><div id="hero-photo"></div></div>
+          <div id="hero-colors" aria-label="點選色點複製及套用色調"></div>
+          <svg id="traces" aria-hidden="true"></svg>
+          <figcaption>
+            <span id="hero-frame"></span><button id="replay">重播取色</button>
+          </figcaption>
+        </figure>
+      </section>
+      <nav id="programme" class="programme" aria-label="選擇放映作品"></nav>
+      <section id="archive" class="archive section">
+        <div class="section-head">
+          <div>
+            <h2>作品目錄<span lang="en">Index</span></h2>
+          </div>
+          <p id="count"></p>
+        </div>
+        <div id="index-view">
+          <div class="filters">
+            <label class="search"
+              >搜尋
+              <input id="query" type="search" placeholder="歌手、作品或 HEX"
+            /></label>
+            <label
+              >色系
+              <select id="family">
+                <option value="">全部</option>
+              </select></label
+            >
+          </div>
+          <p class="sr" id="results-count" aria-live="polite"></p>
+          <div id="work-index"></div>
+        </div>
+        <div id="work-view" hidden>
+          <a class="back-index" href="#archive">← 所有作品</a>
+          <div class="work-heading">
+            <div>
+              <p id="work-artist"></p>
+              <h3 id="work-title"></h3>
+            </div>
+            <span id="work-count"></span>
+          </div>
+          <div class="grid" id="grid"></div>
+        </div>
+      </section>
+      <section class="lab section" id="lab">
+        <div class="section-head">
+          <h2>取色室<span lang="en">Colour lab</span></h2>
+          <p>把一張相片拆成顏色，看每種色調從哪裏來。</p>
+        </div>
+        <div class="lab-grid">
+          <div class="source-side">
+            <div class="drop" id="drop">
+              <div class="empty">
+                <div class="focusmark"><span>＋</span></div>
+                <h3>拖放你的相片</h3>
+                <p>或選擇裝置上的圖片，即場取色。</p>
+                <button class="paper-button" id="choose">選擇相片</button
+                ><button class="sample" id="sample">試用典藏影格</button>
+              </div>
+              <div class="photo-wrap" id="photo-wrap" hidden>
+                <div class="canvas-wrap">
+                  <canvas id="canvas"></canvas>
+                  <div id="pins"></div>
+                </div>
+              </div>
+            </div>
+            <div class="lab-caption">
+              <span id="source-name">照片只在此瀏覽器內處理</span
+              ><button id="replace" hidden>更換相片</button>
+            </div>
+            <input type="file" id="file" accept="image/*" hidden />
+          </div>
+          <div class="readout">
+            <div class="section-line mono">
+              <span>色彩分析</span><span id="sample-count"></span>
+            </div>
+            <p id="status" aria-live="polite">等待影像</p>
+            <div id="composition"></div>
+            <div id="readings"></div>
+            <button id="apply-lab" hidden>套用這組配色</button>
+            <p class="lab-hint" id="lab-hint">
+              分析完成後，可在色票與圖中取樣點之間切換，或複製色碼。
+            </p>
+          </div>
+        </div>
+      </section>
+      <section class="method section" id="method">
+        <div class="section-head">
+          <h2>取色方法<span lang="en">Notes</span></h2>
+        </div>
+        <div class="notes">
+          <article>
+            <h3>典藏色票</h3>
+            <p>
+              每格五色取自已選定的 HK CineColor 成品。網站讀取每個色塊中央的 RGB
+              中位數，轉成可複製的
+              HEX。首頁準星標示在展示影格的四像素間距網格中，與該色票的 OKLab
+              距離最小的位置。點開影格可查看原版色卡。
+            </p>
+          </article>
+          <article>
+            <h3>照片取樣</h3>
+            <p>
+              Color Lab 將長邊縮至最多 1200
+              像素，以固定網格採樣，略過透明像素。半透明像素以白底合成。樣本轉入
+              OKLab 色彩空間後，用固定種子的 K-means++ 分成最多五組。
+            </p>
+            <a href="https://www.w3.org/TR/css-color-4/#ok-lab"
+              >OKLab 色彩空間 ↗</a
+            >
+          </article>
+          <article>
+            <h3>讀懂結果</h3>
+            <p>
+              色票使用各組中最接近群心的實際樣本。圖上的編號就是該像素的位置。佔比按組內樣本數計算，明度
+              L 與彩度 C 來自 OKLab，黑白文字對比按相對亮度計算。
+            </p>
+            <a
+              href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"
+              >WCAG 對比計算 ↗</a
+            >
+          </article>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <a class="brand" href="#home">HK CineColor<span>.</span></a
+      ><span>香港音樂影像色彩檔案</span><a href="#home">回到頂部</a>
+    </footer>
+    <dialog id="detail" aria-labelledby="detail-title">
+      <button id="close" aria-label="關閉影格">×</button
+      ><img id="detail-img" alt="" />
+      <div class="detail-body">
+        <div class="mono" id="detail-id"></div>
+        <h3 id="detail-title"></h3>
+        <div id="detail-colors" class="detail-colors"></div>
+        <div id="frame-nav">
+          <button id="frame-prev" aria-label="上一張影格">← 上一張</button
+          ><span id="frame-position"></span
+          ><button id="frame-next" aria-label="下一張影格">下一張 →</button>
+        </div>
+        <div class="actions">
+          <a id="original" target="_blank" rel="noopener">查看原版色卡</a
+          ><button id="analyze">送到取色室</button>
+        </div>
+      </div>
+    </dialog>
+    <div id="toast" role="status"></div>
+    <noscript>請開啟 JavaScript 以瀏覽色卡及使用 Color Lab。</noscript>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
