@@ -34,8 +34,10 @@ function scheduleLayout() {
       box.clientWidth,
       (box.clientHeight * current.width) / 600,
     );
+    const resized = plane.style.width !== width + "px";
     plane.style.width = width + "px";
     plane.style.height = (width * 600) / current.width + "px";
+    if (resized && byId("traces").childElementCount) replay();
   });
 }
 new ResizeObserver(scheduleLayout).observe(byId("stage"));
@@ -91,18 +93,23 @@ function trace(index, instant = false) {
   const traveling = document.createElementNS(ns, "circle");
   traveling.setAttribute("r", "4.2");
   traveling.setAttribute("fill", current.colors[index]);
-  traveling.style.offsetPath = 'path("' + route + '")';
-  traveling.style.offsetAnchor = "center";
   layer.append(traveling);
-  const travel = traveling.animate(
-    [
-      { offsetDistance: "0%", opacity: 0 },
-      { offsetDistance: "0%", opacity: 1, offset: 0.12 },
-      { offsetDistance: "100%", opacity: 1, offset: 0.86 },
-      { offsetDistance: "100%", opacity: 0 },
-    ],
-    { duration: 780, easing: "cubic-bezier(.32,.02,.24,1)", fill: "both" },
-  );
+  // Express the particle and its guide in the same SVG coordinate system.
+  const length = path.getTotalLength();
+  const trajectory = Array.from({ length: 33 }, (_, i) => {
+    const progress = i / 32;
+    const position = path.getPointAtLength(progress * length);
+    return {
+      transform: `translate(${position.x}px, ${position.y}px)`,
+      opacity: Math.min(1, progress * 12, (1 - progress) * 15),
+      offset: progress,
+    };
+  });
+  const travel = traveling.animate(trajectory, {
+    duration: 780,
+    easing: "cubic-bezier(.32,.02,.24,1)",
+    fill: "both",
+  });
   travel.onfinish = () => traveling.remove();
   pin.classList.remove("tracing");
   void pin.offsetWidth;
