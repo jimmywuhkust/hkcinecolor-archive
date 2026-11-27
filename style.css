@@ -393,17 +393,10 @@ figcaption button {
   width: 50px;
   height: 27px;
   object-fit: cover;
-  filter: grayscale(1);
-  opacity: 0.62;
 }
 .programme button[aria-current="true"] {
   color: var(--ink);
   text-decoration: underline;
-}
-.programme button[aria-current="true"] img,
-.programme button:hover img {
-  filter: none;
-  opacity: 1;
 }
 .section {
   padding: clamp(50px, 6vw, 96px) var(--gutter);
@@ -489,21 +482,25 @@ figcaption button {
   min-width: 0;
   flex: 1;
   object-fit: cover;
-  filter: grayscale(1);
   opacity: 0;
   transform: translateY(4px);
   transition:
     opacity 0.55s,
-    transform 0.7s,
-    filter 0.4s;
+    transform 0.7s;
 }
 .index-entry.visible .ready {
   opacity: 1;
   transform: none;
 }
-.index-entry:hover img,
-.index-entry:focus-visible img {
-  filter: grayscale(0);
+.index-shots.published-cover {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2160 / 1130;
+}
+.index-shots.published-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 .index-text {
   min-width: 0;
@@ -1075,5 +1072,27 @@ dialog::backdrop {
     animation-duration: 0.01ms !important;
     transition-duration: 0s !important;
     scroll-behavior: auto !important;
+  }
+}
+
+.ig-profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  white-space: nowrap;
+}
+.ig-profile svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+@media (max-width: 850px) {
+  .ig-profile span {
+    display: none;
+  }
+  .mast nav .ig-profile {
+    align-self: stretch;
+    justify-content: center;
+    min-width: 24px;
   }
 }

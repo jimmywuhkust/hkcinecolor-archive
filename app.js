@@ -216,13 +216,13 @@ reduced.addEventListener("change", () => {
   transport();
   replay();
 });
-function thumb(f) {
+function thumb(f, directory = "thumbs") {
   const img = new Image();
   img.alt = "";
   img.loading = "lazy";
   img.decoding = "async";
   img.onload = () => img.classList.add("ready");
-  img.src = imageURL(f, "thumbs");
+  img.src = imageURL(f, directory);
   return img;
 }
 function renderIndex() {
@@ -243,10 +243,17 @@ function renderIndex() {
     const link = el("a", "index-entry");
     link.href = "#work-" + g.key;
     const shots = el("span", "index-shots");
-    const indexes = [
-      ...new Set([0, Math.floor(g.frames.length * 0.48), g.frames.length - 1]),
-    ];
-    for (const i of indexes) shots.append(thumb(g.frames[i]));
+    if (g.coverFrame) {
+      shots.classList.add("published-cover");
+      shots.append(thumb(g.coverFrame, "covers"));
+    } else {
+      const indexes = new Set([
+        0,
+        Math.floor(g.frames.length * 0.48),
+        g.frames.length - 1,
+      ]);
+      for (const i of indexes) shots.append(thumb(g.frames[i]));
+    }
     const title = el("span", "index-text");
     title.append(el("span", "index-artist", artist), el("strong", "", song));
     link.append(shots, title, el("span", "total", g.frames.length + " 格"));
@@ -286,7 +293,10 @@ function navigate() {
     $("index-view").hidden = true;
     $("work-view").hidden = false;
     pause();
-    const f = activeFrame?.g === g.frames[0].g ? activeFrame : g.frames[0];
+    const f =
+      activeFrame?.g === g.frames[0].g
+        ? activeFrame
+        : (g.coverFrame ?? g.frames[0]);
     setTheme(f.colors);
     showFrame(f);
     renderWork(g);
@@ -577,21 +587,13 @@ async function init() {
       frames.push(f);
     });
   });
-  const features = [
-    ["The Weeknd", "13"],
-    ["喜歡我", "01"],
-    ["告白羊群", "71"],
-    ["古董相機", "08"],
-    ["沉進海", "01"],
-    ["大團圓", "01"],
-    ["大楷人生", "01"],
-    ["你好就夠", "24"],
-  ];
-  playlist = features
-    .map(([key, n]) =>
-      groups.find((g) => g.title.includes(key))?.frames.find((f) => f.n === n),
-    )
-    .filter(Boolean);
+  const published = groups
+    .filter((g) => g.cover)
+    .sort((a, b) => a.cover.order - b.cover.order);
+  for (const g of published) {
+    g.coverFrame = g.frames.find((frame) => frame.id === g.cover.id);
+  }
+  playlist = published.map((g) => g.coverFrame).filter(Boolean);
   if (!playlist.length) playlist = groups.map((g) => g.frames[0]);
   ["紅", "橙・啡", "黃", "綠", "青", "藍", "紫", "粉紅", "中性"].forEach((c) =>
     $("family").add(new Option(c, c)),
